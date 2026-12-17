@@ -44,6 +44,24 @@ At most 5 commits including this doc, at most 350 added lines.
 - The fade plot shows the cells separating by discharge rate, or the doc
   records that they did not.
 
+## Status
+
+Both notebooks run top to bottom on four real CALCE cells (866, 775, 932
+and 973 stored cycles). What the plots show, and what they don't:
+
+- The cells do not separate by discharge rate. The 0.5C cells (CS2_33, 34)
+  and the 1C cells (CS2_35, 36) fade along the same band until about cycle
+  600, then spread. Four cells are too few to say anything about rate.
+- The curves are full of one-cycle downward spikes of 10 to 30%. They look
+  like cycles cut by a file boundary or an interrupted test. `suspect()` only
+  flags the worst of them (dips under 60%) and the cycle after each gap, so
+  most spikes are not flagged. The 60% threshold is too loose for this data
+  and needs tuning, or a better rule.
+- Because of the spikes, "first cycle below 80%" is not a trustworthy
+  number here: CS2_33 reads 86 and CS2_36 reads 97, both set by a spike and
+  not by fade.
+- `docs/img/capacity_fade.png` is the fade plot from the first notebook.
+
 ## Teaching
 
 Reading a result before trusting it: what the plot does and doesn't show.
