@@ -1,7 +1,9 @@
 import numpy as np
+import pytest
 from scipy.io import savemat
 
-from cellbase.cli import run
+from cellbase.cli import main, run
+from tests.conftest import DSN
 
 
 def make_file(tmp_path):
@@ -22,3 +24,18 @@ def test_import_twice_then_report(conn, tmp_path, capsys):
     assert "cycle 2 capacity: out_of_range" in out
     assert "skipped" in out
     assert conn.execute("SELECT count(*) FROM measurement").fetchone()[0] == 3
+
+
+def test_init_creates_the_schema_and_can_run_twice(conn, monkeypatch):
+    monkeypatch.setenv("CELLBASE_DSN", DSN)
+    conn.execute("DROP SCHEMA public CASCADE")
+    conn.execute("CREATE SCHEMA public")
+    conn.commit()
+    main(["cli", "init"])
+    main(["cli", "init"])
+    assert conn.execute("SELECT count(*) FROM quantity").fetchone()[0] == 5
+
+
+def test_unknown_command_exits_with_usage():
+    with pytest.raises(SystemExit, match="usage"):
+        main(["cli", "nope", "file"])

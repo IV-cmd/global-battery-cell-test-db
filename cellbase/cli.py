@@ -1,6 +1,6 @@
 import sys
 
-from cellbase.db import connect
+from cellbase.db import connect, create_schema
 from cellbase.importers import calce, nasa
 from cellbase.load import file_sha256, load
 
@@ -15,8 +15,12 @@ def run(conn, name, paths):
 
 
 def main(argv):
+    if argv[1:] == ["init"]:
+        with connect() as conn:
+            create_schema(conn)
+        return
     if len(argv) < 3 or argv[1] not in IMPORTERS:
-        sys.exit(f"usage: python -m cellbase.cli {{{'|'.join(IMPORTERS)}}} FILE...")
+        sys.exit(f"usage: python -m cellbase.cli init | {{{'|'.join(IMPORTERS)}}} FILE...")
     with connect() as conn:
         run(conn, argv[1], argv[2:])
 
