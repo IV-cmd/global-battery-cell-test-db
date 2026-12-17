@@ -37,8 +37,9 @@ any code was written.
 - A cycle cut in two by a file boundary shows up as one low capacity and one
   low capacity after it. Not detected here; the anomaly check in a later
   milestone should flag it.
-- CS2_35 has two files (`2_4_11`, `2_10_11`) whose per-cycle numbers look
-  the same. Both are loaded as they are, and nothing is dropped quietly.
+- CS2_35's last two files (`2_4_11`, `2_10_11`) show the same capacity at
+  cycle 50 (18.114 Ah running total) with different file hashes. Not
+  investigated; both are loaded as they are.
 
 ## Budget
 
@@ -50,6 +51,15 @@ tests. Planned: doc, importer with tests, cli entry, real-file run.
 - The real `CS2_35.zip` loads, reloads as skipped, and its capacities start
   near 1.1 Ah and fall off.
 - An unsupported cell or a changed column name is refused with a clear error.
+
+## Status
+
+Checked on the real `CS2_35.zip` (25 daily files): 936 cycles read, capacity
+1.138 Ah at cycle 1 falling to 0.30 Ah. Four cycles (98, 474, 649, 836) have
+exactly zero discharge, so capacity and energy for them are rejected with
+a reason and those cycle numbers are missing in the database (932 cycles,
+8 rejected rows). A second load is skipped. Reading the zip takes about 30
+seconds, and a repeat load still reads it before skipping.
 
 ## Teaching
 
