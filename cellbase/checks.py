@@ -1,6 +1,7 @@
 import pandas as pd
 
-DIP = 0.6        # under 60% of the lower neighbour: a cut-in-two cycle or a bad reading
+WINDOW = 11       # cycles in the rolling median; needs at least half of them to judge a cycle
+DIP = 0.9         # under 90% of the rolling median (normal cycles sit within 2% of it)
 OVER_RATED = 1.5  # more than 1.5x the rated capacity
 
 
@@ -10,10 +11,10 @@ def suspect(df):
     for _, g in df.groupby(["lab", "cell"]):
         g = g.sort_values("cycle_no")
         cap = g["capacity_ah"]
-        lower_neighbour = pd.concat([cap.shift(), cap.shift(-1)], axis=1).min(axis=1, skipna=False)
+        median = cap.rolling(WINDOW, center=True, min_periods=WINDOW // 2 + 1).median()
         masks = {
             "gap": g["cycle_no"].diff() > 1,
-            "dip": cap < DIP * lower_neighbour,
+            "dip": cap < DIP * median,
             "over_rated": cap > OVER_RATED * g["rated_ah"],
         }
         found += [g[mask].assign(reason=reason) for reason, mask in masks.items()]
