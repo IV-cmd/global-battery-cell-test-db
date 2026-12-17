@@ -55,12 +55,16 @@ def _insert_cycle(conn, protocol_id, cycle_no, file_id, values):
         [(cycle_id, q, v, u) for q, (v, u) in values.items()])
 
 
+def already_loaded(conn, sha256, version):
+    return conn.execute("SELECT 1 FROM source_file WHERE sha256 = %s AND importer_version = %s",
+                        (sha256, version)).fetchone() is not None
+
+
 def load(conn, batch, path, sha256, importer, version):
     """Write one file in one transaction. Same file and version is skipped;
     a newer importer version replaces what the file produced before."""
     with conn.transaction():
-        if conn.execute("SELECT 1 FROM source_file WHERE sha256 = %s AND importer_version = %s",
-                        (sha256, version)).fetchone():
+        if already_loaded(conn, sha256, version):
             return Report(skipped=True)
         conn.execute("DELETE FROM source_file WHERE sha256 = %s", (sha256,))
 

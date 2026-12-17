@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 from scipy.io import savemat
 
-from cellbase.cli import main, run
+from cellbase.cli import IMPORTERS, main, run
+from cellbase.importers import nasa
 
 
 def make_file(tmp_path):
@@ -38,3 +39,17 @@ def test_init_creates_the_schema_and_can_run_twice(conn, dsn, monkeypatch):
 def test_unknown_command_exits_with_usage():
     with pytest.raises(SystemExit, match="usage"):
         main(["cli", "nope", "file"])
+
+
+def test_a_file_already_loaded_is_not_read_again(conn, tmp_path, monkeypatch):
+    reads = []
+
+    def counting_read(path):
+        reads.append(path)
+        return nasa.read(path)
+
+    monkeypatch.setitem(IMPORTERS, "nasa", (counting_read, nasa.VERSION))
+    path = make_file(tmp_path)
+    run(conn, "nasa", [path])
+    run(conn, "nasa", [path])
+    assert len(reads) == 1

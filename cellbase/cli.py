@@ -2,7 +2,7 @@ import sys
 
 from cellbase.db import connect, create_schema
 from cellbase.importers import calce, nasa
-from cellbase.load import file_sha256, load
+from cellbase.load import Report, already_loaded, file_sha256, load
 
 IMPORTERS = {"nasa": (nasa.read, nasa.VERSION), "calce": (calce.read, calce.VERSION)}
 
@@ -10,7 +10,10 @@ IMPORTERS = {"nasa": (nasa.read, nasa.VERSION), "calce": (calce.read, calce.VERS
 def run(conn, name, paths):
     read, version = IMPORTERS[name]
     for path in paths:
-        report = load(conn, read(path), path, file_sha256(path), name, version)
+        sha = file_sha256(path)
+        # check before reading: parsing a file takes far longer than the database work
+        report = Report(skipped=True) if already_loaded(conn, sha, version) \
+            else load(conn, read(path), path, sha, name, version)
         print(f"{path}: {report.text()}")
 
 
