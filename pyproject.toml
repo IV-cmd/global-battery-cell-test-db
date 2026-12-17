@@ -9,3 +9,6 @@ test = ["pytest"]
 
 [tool.setuptools]
 packages = ["cellbase", "cellbase.importers"]
+
+[tool.setuptools.package-data]
+cellbase = ["schema.sql"]

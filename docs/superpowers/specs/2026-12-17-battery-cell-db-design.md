@@ -74,7 +74,7 @@ transaction.
 cellbase/            # python package: client + shared load/validate code
   db.py  units.py  validate.py  load.py  client.py
   importers/nasa.py calce.py severson.py
-sql/schema.sql
+cellbase/schema.sql
 notebooks/
 tests/
 ```

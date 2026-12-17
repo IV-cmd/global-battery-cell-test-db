@@ -14,7 +14,7 @@ are written once here, and an importer only has to produce a `Batch`.
 
 ## Pieces
 
-- `sql/schema.sql`: tables from the design, plus a `quantity` table that
+- `cellbase/schema.sql`: tables from the design, plus a `quantity` table that
   holds each quantity's canonical unit and its allowed range. Validation
   reads the ranges from there, so they live in one place.
 - `cellbase/units.py`: converts a (value, unit) pair to the canonical unit.

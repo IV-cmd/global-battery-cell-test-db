@@ -3,7 +3,7 @@ from pathlib import Path
 
 import psycopg
 
-SCHEMA = Path(__file__).resolve().parent.parent / "sql" / "schema.sql"
+SCHEMA = Path(__file__).resolve().parent / "schema.sql"
 
 
 def connect(dsn=None):

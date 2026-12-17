@@ -9,7 +9,7 @@ Context: every importer needs the same place to write and the same rules
 for what a valid row is. If each importer invents its own, the data can't be
 compared. This milestone builds that place and those rules, with no lab
 data in it yet.
-Covers: `sql/schema.sql`, `db.py`, `units.py`, `validate.py`, `load.py`.
+Covers: `cellbase/schema.sql`, `db.py`, `units.py`, `validate.py`, `load.py`.
 Done when: loading a hand-made file twice leaves the same rows; a bad row
 lands in `rejected_row` with a reason; a crash mid-load leaves nothing behind.
 Concept taught: idempotent import and transactions.
