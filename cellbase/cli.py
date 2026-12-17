@@ -1,10 +1,10 @@
 import sys
 
 from cellbase.db import connect
-from cellbase.importers import nasa
+from cellbase.importers import calce, nasa
 from cellbase.load import file_sha256, load
 
-IMPORTERS = {"nasa": (nasa.read, nasa.VERSION)}
+IMPORTERS = {"nasa": (nasa.read, nasa.VERSION), "calce": (calce.read, calce.VERSION)}
 
 
 def run(conn, name, paths):

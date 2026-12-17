@@ -68,9 +68,10 @@ CREATE TABLE IF NOT EXISTS rejected_row (
 );
 
 INSERT INTO quantity (name, unit, min_value, max_value) VALUES
-    ('capacity',            'Ah', 0,   1000),
-    ('energy',              'Wh', 0,   10000),
+    ('capacity',            'Ah', 0.001, 1000),   -- 0 means no discharge happened
+    ('energy',              'Wh', 0.001, 10000),
     ('mean_voltage',        'V',  0,   6),
     ('internal_resistance', 'Ohm', 0,  10),
     ('temperature',         'C',  -40, 100)
-ON CONFLICT DO NOTHING;
+ON CONFLICT (name) DO UPDATE SET
+    unit = EXCLUDED.unit, min_value = EXCLUDED.min_value, max_value = EXCLUDED.max_value;

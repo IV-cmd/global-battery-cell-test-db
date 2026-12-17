@@ -67,3 +67,10 @@ def test_cell_stored_with_another_chemistry_is_a_conflict(conn):
     with pytest.raises(ConflictError):
         load(conn, other, "b.mat", "h2", "nasa", "1")
     assert count(conn, "source_file") == 1
+
+
+def test_cycle_with_no_discharge_is_rejected_not_stored_as_zero(conn):
+    report = load(conn, batch(cycles=[Cycle(1, {"capacity": (0.0, "Ah")})]), "a.mat", "h1", "nasa", "1")
+    assert report.cycles == 0
+    assert [r.reason for r in report.rejects] == ["out_of_range"]
+    assert count(conn, "measurement") == 0
