@@ -46,6 +46,13 @@ SQL, tests and CI. Planned: doc, importer, cli, tests, real-file check.
 - A real NASA cell loads, reloads as "skipped", and gives a rejects report.
 - The real file's layout matches the one above, or this doc is corrected.
 
+## Status
+
+Closed without the real-file check. The importer is tested only on a small
+`.mat` built in the tests to the layout above, which comes from the
+dataset's documentation as I remember it. Nobody has run it on a real NASA
+file yet. Do that before trusting any number it produces.
+
 ## Left out on purpose
 
 Voltage and current curves, impedance cycles, charge cycles (raw series
