@@ -10,7 +10,7 @@ Labs publish cycling data in their own formats, units and test protocols. You ca
 
 | Part | State | Evidence |
 |---|---|---|
-| Schema, validation, unit conversion, idempotent loading | Done | 46 tests, 98% line coverage |
+| Schema, validation, unit conversion, idempotent loading | Done | 47 tests, 98% line coverage |
 | CALCE importer (CS2_33 to CS2_38) | Done, run on real files | 4 real cells loaded, 3,546 cycles |
 | Python client and checks | Done, run on real data | benchmarks below |
 | Notebooks | Done, run on real data | screenshots below |
@@ -50,19 +50,21 @@ An importer only translates one lab's format into a `Batch`. Validation, unit co
 
 ```mermaid
 flowchart TD
-  A["File or zip"] --> B["importer.read gives a Batch<br/>(20 to 31 s for a CALCE cell)"]
-  B --> C["sha256 of the file"]
-  C --> D["load: BEGIN"]
-  D --> E{"same hash and importer version<br/>already loaded?"}
-  E -- yes --> F["skip, nothing written"]
-  E -- no --> G["delete rows from older importer versions of this file"]
-  G --> H["validate each measurement:<br/>unit, finite, in range, cycle order"]
-  H --> I["upsert lab, cell, protocol"]
-  I --> J{"chemistry matches the stored cell?"}
-  J -- no --> K["ConflictError: roll back, nothing written"]
-  J -- yes --> L["insert source_file, cycles, measurements, rejected rows"]
-  L --> M["COMMIT"]
-  M --> N["Report: loaded N cycles, rejected M rows with reasons"]
+  A["File or zip"] --> B["sha256 of the file"]
+  B --> C{"same hash and importer version<br/>already loaded?"}
+  C -- yes --> D["skip: the file is never read (about 0.5 s)"]
+  C -- no --> E["importer.read gives a Batch<br/>(20 to 31 s for a CALCE cell)"]
+  E --> F["load: BEGIN"]
+  F --> G{"already loaded?<br/>checked again inside the transaction"}
+  G -- yes --> D2["skip, nothing written"]
+  G -- no --> H["delete rows from older importer versions of this file"]
+  H --> I["validate each measurement:<br/>unit, finite, in range, cycle order"]
+  I --> J["upsert lab, cell, protocol"]
+  J --> K{"chemistry matches the stored cell?"}
+  K -- no --> L["ConflictError: roll back, nothing written"]
+  K -- yes --> M["insert source_file, cycles, measurements, rejected rows"]
+  M --> N["COMMIT"]
+  N --> O["Report: loaded N cycles, rejected M rows with reasons"]
 ```
 
 A crash anywhere between `BEGIN` and `COMMIT` leaves nothing behind, and a second load of the same file does nothing. Both have tests.
@@ -207,9 +209,9 @@ These are the two notebooks in [`notebooks/`](notebooks), executed against the d
 
 | | |
 |---|---|
-| Tests | 46 passing, 98% line coverage (`pytest --cov=cellbase`) |
-| Python source | 380 lines in `cellbase/`, plus a 77-line schema |
-| Test code | 425 lines |
+| Tests | 47 passing, 98% line coverage (`pytest --cov=cellbase`) |
+| Python source | 387 lines in `cellbase/`, plus a 77-line schema |
+| Test code | 444 lines |
 | Real data loaded | 4 cells, 3,546 cycles, 7,092 measurements, 30 rejected rows (all `out_of_range`) |
 | Database size | 9.1 MB for those 4 cells (`pg_database_size`) |
 
@@ -230,7 +232,7 @@ These are the two notebooks in [`notebooks/`](notebooks), executed against the d
 | `capacity()` | 12.7 ms |
 | `suspect()` | 11.9 ms |
 
-**Reading the Excel files is the bottleneck.** The database load is about 1% of an import. Running the same file again is fast in the database but the CLI still reads the zip first, so a repeat import also takes 20 to 30 seconds. Checking the hash before reading would fix that and is not done.
+**Reading the Excel files is the bottleneck.** The database load is about 1% of a first import. The CLI therefore hashes the file and asks the database before reading it: repeating an import of the already-loaded CS2_35 takes 0.54 s end to end, including Python start-up (one run), against about 30 s when the file was read first. The check runs again inside the load transaction, so two imports racing on one file still write it once.
 
 ## Design decisions
 
@@ -241,7 +243,7 @@ These are the two notebooks in [`notebooks/`](notebooks), executed against the d
 | Units | Read from the column header, stored canonical, original kept | Assume Ah | A wrong unit can't be seen in the number |
 | Bad data | Rejected with a reason, or flagged | Cleaned quietly | A researcher must be able to see what was dropped |
 | Zero capacity | Rejected as "no discharge happened" | Stored as 0 | Four cycles in CS2_35 had exactly 0.0 Ah, which would have put false drops in every fade curve |
-| Duplicates | File hash plus importer version, one transaction per file | Row-level upserts | A fixed importer replaces its old rows; a crash leaves nothing half-loaded |
+| Duplicates | File hash plus importer version, one transaction per file, hash checked before the file is read | Row-level upserts | A fixed importer replaces its old rows; a crash leaves nothing half-loaded; a repeat import costs half a second, not thirty |
 | Allowed ranges | In the `quantity` table | In Python code | One source of truth, changeable without a code change |
 | Dip check | Rolling median, threshold from the data | Compare with two neighbours | Catches runs of low cycles; see above |
 | Raw time series | Not stored yet. Planned: Parquet files with a pointer row | All in Postgres | Severson alone is several GB of per-second data. Not built |
@@ -282,11 +284,10 @@ flowchart TD
 ## Roadmap
 
 1. Run the NASA importer on a real file and correct it.
-2. Check the hash before reading a file, so a repeat import is instant.
-3. Severson importer, with raw curves as Parquet.
-4. Deploy on one VM with The Littlest JupyterHub, and write the steps down once they have been tested.
-5. Recheck the dip threshold when a second lab is loaded.
-6. Offer the converters to batteryarchive.org.
+2. Severson importer, with raw curves as Parquet.
+3. Deploy on one VM with The Littlest JupyterHub, and write the steps down once they have been tested.
+4. Recheck the dip threshold when a second lab is loaded.
+5. Offer the converters to batteryarchive.org.
 
 ## Data and citation
 
