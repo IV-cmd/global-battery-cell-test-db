@@ -1,0 +1,25 @@
+import sys
+
+from cellbase.db import connect
+from cellbase.importers import nasa
+from cellbase.load import file_sha256, load
+
+IMPORTERS = {"nasa": (nasa.read, nasa.VERSION)}
+
+
+def run(conn, name, paths):
+    read, version = IMPORTERS[name]
+    for path in paths:
+        report = load(conn, read(path), path, file_sha256(path), name, version)
+        print(f"{path}: {report.text()}")
+
+
+def main(argv):
+    if len(argv) < 3 or argv[1] not in IMPORTERS:
+        sys.exit(f"usage: python -m cellbase.cli {{{'|'.join(IMPORTERS)}}} FILE...")
+    with connect() as conn:
+        run(conn, argv[1], argv[2:])
+
+
+if __name__ == "__main__":
+    main(sys.argv)
