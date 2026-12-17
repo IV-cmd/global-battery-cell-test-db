@@ -8,6 +8,11 @@ DSN = os.environ.get("CELLBASE_TEST_DSN", "dbname=cellbase_test")
 
 
 @pytest.fixture
+def dsn():
+    return DSN
+
+
+@pytest.fixture
 def conn():
     c = connect(DSN)
     c.execute("DROP SCHEMA public CASCADE")
