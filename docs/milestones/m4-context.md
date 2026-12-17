@@ -21,8 +21,9 @@ on it: any lab that loads through `load()` shows up automatically.
 - `cellbase/checks.py`: `suspect(df)` takes the output of `capacity` and
   returns the rows that look wrong, each with a reason:
   - `gap`: cycle numbers are missing before this cycle.
-  - `dip`: capacity is under 60% of both neighbours (a cycle cut in two,
-    or a bad reading).
+  - `dip`: capacity is under 90% of the cell's rolling median over 11
+    cycles (a cycle cut short, or a bad reading). Needs at least 6 cycles to
+    judge.
   - `over_rated`: capacity is over 1.5 times the rated capacity.
 - Packaging: `pip install .` in a clean environment works and the client
   can be imported.

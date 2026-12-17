@@ -62,6 +62,26 @@ and 973 stored cycles). What the plots show, and what they don't:
   not by fade.
 - `docs/img/capacity_fade.png` is the fade plot from the first notebook.
 
+## After tuning the dip check
+
+The 60%-of-neighbours rule flagged 8 of 3546 cycles. On real data, cycles sit
+within about 2% of their rolling median (5th to 95th percentile 0.985 to
+1.013), and the number of flags drops off between 90% and 95%, so `dip` is
+now "under 90% of the rolling median over 11 cycles". That flags 104 cycles.
+
+Last cycle of a file is the most likely to be cut short (23% and 30% of them
+in CS2_35 and CS2_36, against about 3% mid-file, and 0% for the first), but
+about 80% of the spikes are mid-file, so dropping boundary cycles would not
+have been enough.
+
+First cycle below 80% retention, all cycles against ignoring flagged ones:
+CS2_33 86 vs 552, CS2_34 274 vs 530, CS2_35 332 vs 596, CS2_36 97 vs 538.
+With the flagged cycles ignored the four cells land within 530 to 596; the
+notebook shows both.
+
+Not handled: upward spikes (only 3 cycles above 1.1 times the median) and
+the cause of the mid-file spikes, which is not known.
+
 ## Teaching
 
 Reading a result before trusting it: what the plot does and doesn't show.
